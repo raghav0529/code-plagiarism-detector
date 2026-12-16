@@ -5,6 +5,7 @@
 // overlaps a block already taken is trimmed and pushed back. Because runs can
 // come from anywhere in either file, moved functions still match.
 #pragma once
+#include <algorithm>
 #include <cstdint>
 #include <vector>
 
@@ -34,20 +35,38 @@ inline std::vector<Block> match_blocks(const std::vector<uint32_t>& a, const std
     std::vector<Block> taken;
     if (n == 0 || m == 0 || min_match == 0) return taken;
 
-    auto same = [&](size_t i, size_t j) { return a[i] == b[j] && !mask_a[i] && !mask_b[j]; };
+    // Masked tokens get codes that no token has, so they never equal anything.
+    std::vector<uint32_t> left = a, right = b;
+    for (size_t i = 0; i < n; ++i) if (mask_a[i]) left[i] = UINT32_MAX;
+    for (size_t j = 0; j < m; ++j) if (mask_b[j]) right[j] = UINT32_MAX - 1;
 
-    // row[j + 1] = length of the common run ending at a[i] and b[j]. Only one
-    // row of the table is kept (filled right to left): O(m), plus the runs found.
+    // current[j + 1] = length of the common run ending at a[i] and b[j]. Each row
+    // needs only the one before it: O(m) memory, plus the runs found. The inner
+    // loop has no branches, so the compiler can fill several cells at once.
     MaxHeap<Block, ShorterRun> runs;
-    std::vector<uint32_t> row(m + 1, 0);
-    for (size_t i = 0; i < n; ++i) {
-        for (size_t j = m; j-- > 0;) {
-            const uint32_t length = same(i, j) ? row[j] + 1 : 0;
-            row[j + 1] = length;
-            if (length >= min_match && (i + 1 == n || j + 1 == m || !same(i + 1, j + 1))) {
-                runs.push({i + 1 - length, j + 1 - length, length});
+    std::vector<int32_t> previous(m + 1, 0), current(m + 1, 0);
+    const int32_t enough = static_cast<int32_t>(std::min<size_t>(min_match, INT32_MAX));
+    for (size_t i = 0; i <= n; ++i) {
+        // Past the last token nothing matches, so every open run ends there.
+        const uint32_t token = i < n ? left[i] : UINT32_MAX;
+        const uint32_t* const other = right.data();
+        const int32_t* const before = previous.data();
+        int32_t* const now = current.data();
+        int32_t ended = before[m] >= enough;  // did a long run stop at this row?
+        for (size_t j = 0; j < m; ++j) {
+            const int32_t equal = -static_cast<int32_t>(other[j] == token);  // all ones or zero
+            now[j + 1] = (before[j] + 1) & equal;
+            ended |= -static_cast<int32_t>(before[j] >= enough) & ~equal;
+        }
+        if (ended) {
+            for (size_t j = 1; j <= m; ++j) {
+                if (before[j] >= enough && (j == m || now[j + 1] == 0)) {
+                    const size_t length = static_cast<size_t>(before[j]);
+                    runs.push({i - length, j - length, length});
+                }
             }
         }
+        previous.swap(current);
     }
 
     std::vector<bool> used_a(n, false), used_b(m, false);

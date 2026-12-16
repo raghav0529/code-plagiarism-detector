@@ -1,6 +1,7 @@
 import { api, type Analysis, type PairSummary, type Submission } from "./api";
 import { CUTOFF, percent } from "./logic";
 import { useLoad } from "./useLoad";
+import { useTitle } from "./useTitle";
 
 const PROBLEM: Record<Exclude<Submission["status"], "ok">, string> = {
   empty: "has no code",
@@ -10,6 +11,7 @@ const PROBLEM: Record<Exclude<Submission["status"], "ok">, string> = {
 
 export function Results({ id }: { id: number }) {
   const { data, error } = useLoad(() => api.analysis(id));
+  useTitle(data?.name);
   if (error) return <p className="error">{error}</p>;
   if (!data) return <p className="quiet">Loading results</p>;
 

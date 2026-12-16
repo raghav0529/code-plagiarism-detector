@@ -270,7 +270,8 @@ def report(r):
         f"minimum block = {s['min-match']} tokens, "
         f"cutoff = {s['cutoff']} (plain-text baseline cutoff = {s['baseline_cutoff']}). "
         f"A pair is compared only if it shares {s['min-shared']:.0%} of the smaller file's fingerprints, "
-        f"ignoring fingerprints in more than {s['common-share']:.0%} of a class.",
+        f"ignoring fingerprints in more than {s['common-share']:.0%} of a class and more than 8 files, or if 80% of "
+        "all their fingerprints agree. Those last two numbers (8 and 80%) were set by hand, not searched for.",
         "",
         "## ConPlag, even-numbered problems (not used for choosing)",
         "",

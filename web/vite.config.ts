@@ -6,6 +6,7 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: true,
-    proxy: { "/api": "http://127.0.0.1:8001" },
+    // Keep the original Host header: the API only accepts requests from its own site.
+    proxy: { "/api": { target: "http://127.0.0.1:8001", changeOrigin: false } },
   },
 });

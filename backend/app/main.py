@@ -1,5 +1,7 @@
 """HTTP API. Also serves the built website when web/dist exists."""
+from ipaddress import ip_address
 from typing import Annotated, Any
+from urllib.parse import urlsplit
 
 from fastapi import FastAPI, File, Form, HTTPException, Path, Request, UploadFile
 from fastapi.responses import JSONResponse, Response
@@ -16,8 +18,34 @@ WEB = engine.ROOT / "web" / "dist"
 app = FastAPI(title="Code plagiarism detector", docs_url="/api/docs", openapi_url="/api/openapi.json")
 
 
+HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; object-src 'none'; "
+                               "base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+}
+
+
+def is_local(host: str) -> bool:
+    """True for localhost or a plain IP address, which is how this site is meant to be opened."""
+    try:
+        name = urlsplit(f"//{host}").hostname or ""
+        return name == "localhost" or bool(ip_address(name))
+    except ValueError:
+        return False
+
+
+# There are no accounts, so other websites open in the same browser must be kept out.
+# A domain name pointed at this computer fails the host check; a form or script on
+# another site fails the origin check.
 @app.middleware("http")
-async def limit_request_size(request: Request, call_next: Any) -> Response:
+async def guard(request: Request, call_next: Any) -> Response:
+    host = request.headers.get("host", "")
+    if not is_local(host):
+        return JSONResponse({"detail": "Open this site through localhost or an IP address."}, status_code=403)
+    origin = request.headers.get("origin")
+    if request.method not in ("GET", "HEAD") and origin is not None and urlsplit(origin).netloc != host:
+        return JSONResponse({"detail": "Requests from other websites are not accepted."}, status_code=403)
     if request.method == "POST":
         length = request.headers.get("content-length")
         if length is None or not length.isdigit():
@@ -25,6 +53,8 @@ async def limit_request_size(request: Request, call_next: Any) -> Response:
         if int(length) > MAX_REQUEST_BYTES:
             return JSONResponse({"detail": "That upload is too large. The limit is 1 MB of code."}, status_code=413)
     response: Response = await call_next(request)
+    if request.url.path != "/api/docs":  # that page loads its scripts from a CDN
+        response.headers.update(HEADERS)
     return response
 
 

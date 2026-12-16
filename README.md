@@ -18,7 +18,7 @@ The hash map, heap and union-find are written for this project. The engine is C+
 
 ## Measured accuracy
 
-On 409 labelled pairs from ConPlag (Java contest solutions), from problems that were not used to choose any setting:
+On 409 labelled pairs from ConPlag (Java contest solutions). The settings were searched for on other problems, but these results were seen while two filtering mistakes were being fixed, so they are not a fully blind test:
 
 | Code | Method | Precision | Recall | F1 |
 |---|---|---|---|---|
@@ -27,7 +27,7 @@ On 409 labelled pairs from ConPlag (Java contest solutions), from problems that 
 | Template code removed | This engine | 0.880 | 0.643 | 0.743 |
 | Template code removed | Plain line comparison | 1.000 | 0.333 | 0.500 |
 
-It finds more of the copies than comparing lines of text does, at some cost in precision. On the largest problem (112 submissions) the fingerprint index skips 77% of the pairs and the run takes under 2 seconds on a laptop.
+It finds more of the copies than comparing lines of text does, at some cost in precision. On the largest problem (112 submissions) the fingerprint index skips 77% of the pairs and the run takes about 0.6 seconds on a laptop.
 
 Full tables, including results by disguise level, are in [eval/RESULTS.md](eval/RESULTS.md).
 
@@ -37,12 +37,12 @@ Full tables, including results by disguise level, are in [eval/RESULTS.md](eval/
 - On very short programs (IR-Plag, median 27 lines) it is no better than plain text at ranking copies above independent work: AUC 0.649 against 0.653. It catches more disguised copies there but also flags 53 of 105 independent files. A score is a reason to look, not a verdict.
 - When more than 30% of a class (and more than 8 files) share code, only near-identical pairs among them are compared, so a large group that disguises its copies can be missed.
 - Heavy rewrites (changed control flow, split or merged statements) are often missed.
-- It has no accounts or access control. Run it on your own computer; do not put it on the public internet as it is.
+- It has no accounts or access control. It refuses requests made by other websites, but anyone who can reach it can read every result. Run it on your own computer; do not put it on the public internet as it is.
 - Up to 100 files, 1 MB in total, 200 kB per file.
 
 ## Run it
 
-Needs g++ with C++17, Python 3.10 or newer, and Node 22 or newer.
+Needs g++ with C++17, Python 3.10 or newer, and Node 22.13 or newer. Developed and tested on Windows 11; Linux and macOS should work but have not been tried.
 
 ```bash
 python engine/build.py                      # build the engine and run its tests

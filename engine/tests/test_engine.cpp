@@ -74,6 +74,7 @@ static void test_lexer() {
     CHECK(lex_java("int total = 5;").code == lex_java("int x=99 ; // hi").code);
     CHECK(lex_java("int x;").code != lex_java("long x;").code);
     CHECK(lex_java("").size() == 0);
+    CHECK(lex_java("\xEF\xBB\xBFimport a.b;\nint x;").code == lex_java("int x;").code);  // byte order mark
     CHECK(lex_java("  /* only a comment */  // and another\n").size() == 0);
     CHECK(lex_java("import java.util.*;\npackage a.b;\n").size() == 0);
     CHECK(lex_java("import java.util.*; class A {}").code == lex_java("class A {}").code);

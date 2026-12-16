@@ -31,8 +31,8 @@ export function Home() {
     <>
       <h1>Find copied programming assignments</h1>
       <p className="lead">
-        Upload a class&rsquo;s Java files. Renaming variables or moving methods around does not hide a copy. Your code is
-        read as text and never run.
+        Upload a class&rsquo;s Java files. It compares the structure of the code, so it looks past renamed variables and
+        moved methods. Your code is read as text and never run.
       </p>
 
       <form onSubmit={submit} className="upload">

@@ -104,7 +104,7 @@
   },
   "timing": {
     "files": 112,
-    "median_seconds": 1.7570713000022806,
+    "median_seconds": 0.5941399000003003,
     "possible_pairs": 6216,
     "compared_pairs": 1423,
     "skipped_share": 0.771074646074646

@@ -9,7 +9,9 @@ from pathlib import Path
 
 ENGINE = Path(__file__).resolve().parent
 BUILD = ENGINE / "build"
-FLAGS = ["-std=c++17", "-O2", "-Wall", "-Wextra", "-pedantic", "-Wno-pedantic", "-static"]
+FLAGS = ["-std=c++17", "-O3", "-Wall", "-Wextra"]
+if sys.platform == "win32":
+    FLAGS.append("-static")  # so the program runs without the compiler's DLLs on PATH
 
 
 def main() -> int:

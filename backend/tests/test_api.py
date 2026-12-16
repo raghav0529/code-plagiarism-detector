@@ -23,7 +23,7 @@ RENAMED = CODE.replace(b"total", b"answer").replace(b"values", b"numbers")
 @pytest.fixture()
 def client(tmp_path, monkeypatch):
     monkeypatch.setenv("CPD_DB", str(tmp_path / "test.db"))
-    return TestClient(app)
+    return TestClient(app, base_url="http://localhost:8001")
 
 
 def upload(client, files, **extra):
@@ -155,3 +155,20 @@ def test_cut_list_says_how_many_matched(client):
     ident = upload(client, [(f"{i}.java", CODE) for i in range(30)]).json()["id"]
     result = client.get(f"/api/analyses/{ident}").json()
     assert len(result["pairs"]) == 200 and result["scored_pairs"] == 435
+
+
+def test_other_websites_are_kept_out(client):
+    assert client.get("/api/analyses", headers={"Host": "evil.example"}).status_code == 403
+    for origin in ("https://evil.example", "null", "http://localhost:9999"):
+        assert client.post("/api/sample", content=b"", headers={"Origin": origin}).status_code == 403
+    same = client.post("/api/sample", content=b"", headers={"Origin": "http://localhost:8001"})
+    assert same.status_code == 201
+    assert client.delete("/api/analyses/1", headers={"Origin": "https://evil.example"}).status_code == 403
+    for host in ("127.0.0.1:8001", "192.168.1.5:8001", "[::1]:8001"):
+        assert client.get("/api/analyses", headers={"Host": host}).status_code == 200
+
+
+def test_security_headers(client):
+    headers = client.get("/api/limits").headers
+    assert "frame-ancestors 'none'" in headers["content-security-policy"]
+    assert headers["x-content-type-options"] == "nosniff"

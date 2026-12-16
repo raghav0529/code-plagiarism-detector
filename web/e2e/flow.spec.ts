@@ -32,6 +32,7 @@ test("sample class: ranked pairs, groups and matching blocks", async ({ page }, 
   } else {
     await expect(page.locator("section.code")).toHaveCount(2);
   }
+  await expect(page).toHaveTitle(/student\d+\.java and student\d+\.java/);
   // Nothing may scroll sideways.
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   expect(errors).toEqual([]);

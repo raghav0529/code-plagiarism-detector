@@ -11,4 +11,3 @@ backend/*.db
 web/test-results/
 web/playwright-report/
 *.tsbuildinfo
-web/test-results-e2e.db

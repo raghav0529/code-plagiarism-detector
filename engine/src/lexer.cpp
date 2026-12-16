@@ -46,7 +46,7 @@ uint32_t word_code(const std::string& word) {
 Tokens lex_java(const std::string& s) {
     Tokens out;
     const size_t n = s.size();
-    size_t i = 0;
+    size_t i = s.compare(0, 3, "\xEF\xBB\xBF") == 0 ? 3 : 0;  // skip a byte order mark
     uint32_t line = 1;
     bool skipping_statement = false;  // inside "package ...;" or "import ...;"
 

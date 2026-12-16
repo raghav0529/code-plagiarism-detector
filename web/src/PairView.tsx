@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { api, type PairDetail, type Side } from "./api";
 import { lineBlocks, percent, tone } from "./logic";
 import { useLoad } from "./useLoad";
+import { useTitle } from "./useTitle";
 
 const WIDE = "(min-width: 900px)";
 
@@ -18,6 +19,7 @@ function useWide() {
 
 export function PairView({ id, rank }: { id: number; rank: number }) {
   const { data, error } = useLoad(() => api.pair(id, rank));
+  useTitle(data && `${data.a.name} and ${data.b.name}`);
   return (
     <>
       <p>
