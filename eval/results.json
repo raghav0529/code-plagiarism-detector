@@ -1,0 +1,113 @@
+{
+  "settings": {
+    "k": 5,
+    "w": 4,
+    "min-match": 24,
+    "common-share": 0.3,
+    "min-shared": 0.2,
+    "cutoff": 0.34,
+    "baseline_cutoff": 0.35
+  },
+  "raw": {
+    "engine": {
+      "precision": 0.8202247191011236,
+      "recall": 0.5793650793650794,
+      "f1": 0.6790697674418604,
+      "tp": 73,
+      "fp": 16,
+      "fn": 53,
+      "pairs": 409,
+      "average_precision": 0.755098677779162
+    },
+    "plain": {
+      "precision": 0.9090909090909091,
+      "recall": 0.3968253968253968,
+      "f1": 0.5524861878453038,
+      "tp": 50,
+      "fp": 5,
+      "fn": 76,
+      "pairs": 409,
+      "average_precision": 0.6588427588444217
+    }
+  },
+  "template_free": {
+    "engine": {
+      "precision": 0.8804347826086957,
+      "recall": 0.6428571428571429,
+      "f1": 0.7431192660550459,
+      "tp": 81,
+      "fp": 11,
+      "fn": 45,
+      "pairs": 409,
+      "average_precision": 0.8247348193961184
+    },
+    "plain": {
+      "precision": 1.0,
+      "recall": 0.3333333333333333,
+      "f1": 0.5,
+      "tp": 42,
+      "fp": 0,
+      "fn": 84,
+      "pairs": 409,
+      "average_precision": 0.7204582392941574
+    }
+  },
+  "tuning_raw_odd": {
+    "precision": 0.845360824742268,
+    "recall": 0.656,
+    "f1": 0.7387387387387386,
+    "tp": 82,
+    "fp": 15,
+    "fn": 43,
+    "pairs": 502
+  },
+  "irplag": {
+    "L1": {
+      "files": 60,
+      "engine": 60,
+      "plain": 59
+    },
+    "L2": {
+      "files": 56,
+      "engine": 56,
+      "plain": 42
+    },
+    "L3": {
+      "files": 57,
+      "engine": 46,
+      "plain": 35
+    },
+    "L4": {
+      "files": 60,
+      "engine": 36,
+      "plain": 24
+    },
+    "L5": {
+      "files": 59,
+      "engine": 22,
+      "plain": 20
+    },
+    "L6": {
+      "files": 63,
+      "engine": 15,
+      "plain": 13
+    },
+    "independent": {
+      "files": 105,
+      "engine": 53,
+      "plain": 22
+    }
+  },
+  "irplag_auc": {
+    "engine": 0.649096570520914,
+    "plain": 0.6531936736958934
+  },
+  "timing": {
+    "files": 112,
+    "median_seconds": 1.7570713000022806,
+    "possible_pairs": 6216,
+    "compared_pairs": 1423,
+    "skipped_share": 0.771074646074646
+  },
+  "machine": "Windows build 10.0.26300, Intel64 Family 6 Model 186 Stepping 2, GenuineIntel"
+}

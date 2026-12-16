@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+node_modules/
+dist/
+engine/build/
+backend/*.db
+web/test-results/
+web/playwright-report/
+*.tsbuildinfo
+web/test-results-e2e.db

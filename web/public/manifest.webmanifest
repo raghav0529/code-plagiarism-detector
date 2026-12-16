@@ -1,0 +1,9 @@
+{
+  "name": "Code plagiarism detector",
+  "short_name": "Copycheck",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FBFAF7",
+  "theme_color": "#FBFAF7",
+  "icons": [{ "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }]
+}
